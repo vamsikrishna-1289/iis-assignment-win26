@@ -2,3 +2,7 @@ Assignment 1: 3.3/3.5
 
 - Contact depth is not a controllable parameter. Its physics should be simulated in the SDT.
 - Battery drain predictive model should go into the SDT not warrant gate.
+
+Assignment 2: 2.95/3 Excellent!
+
+- Have you used caster wheel for balancing the base?
