@@ -1,0 +1,137 @@
+<?xml version="1.0"?>
+<!-- Planar 2D mobile manipulator of Tutorial 4 (x-y vertical plane, joint axes = +z, CCW positive).
+     Generated parameters: W=0.50, H=0.25, L1=0.45, L2=0.40, Lg=0.12. Units: m, kg. -->
+<robot name="tutorial4_mobile_manipulator">
+
+  <material name="grey"><color rgba="0.55 0.55 0.6 1"/></material>
+  <material name="blue"><color rgba="0.2 0.4 0.8 1"/></material>
+  <material name="orange"><color rgba="0.95 0.55 0.1 1"/></material>
+  <material name="wood"><color rgba="0.6 0.45 0.3 1"/></material>
+  <material name="milk"><color rgba="0.9 0.9 0.95 1"/></material>
+
+  <link name="world"/>
+
+  <!-- Table: top plate at y = 0.72 m, left edge at x = 1.25 m -->
+  <link name="table">
+    <visual>
+      <origin xyz="0.4 -0.02 0" rpy="0 0 0"/>
+      <geometry><box size="0.8 0.04 0.6"/></geometry>
+      <material name="wood"/>
+    </visual>
+  </link>
+  <joint name="world_to_table" type="fixed">
+    <parent link="world"/><child link="table"/>
+    <origin xyz="1.25 0.72 0"/>
+  </joint>
+
+  <!-- Milk carton, resting upright, centre (1.48, 0.82) -->
+  <link name="milk_carton">
+    <inertial><mass value="1.06"/><inertia ixx="0.003" iyy="0.001" izz="0.003" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual>
+      <geometry><box size="0.08 0.20 0.08"/></geometry>
+      <material name="milk"/>
+    </visual>
+  </link>
+  <joint name="world_to_milk" type="fixed">
+    <parent link="world"/><child link="milk_carton"/>
+    <origin xyz="1.48 0.82 0"/>
+  </joint>
+
+  <!-- Mobile base: prismatic joint along x. base_link frame = (x_base, 0) on the floor -->
+  <link name="base_link">
+    <inertial><mass value="25.0"/><inertia ixx="0.5" iyy="0.5" izz="0.5" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual>
+      <origin xyz="0 0.225 0"/>
+      <geometry><box size="0.50 0.25 0.30"/></geometry>
+      <material name="grey"/>
+    </visual>
+  </link>
+  <joint name="base_x" type="prismatic">
+    <parent link="world"/><child link="base_link"/>
+    <origin xyz="0.30 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="2" effort="100" velocity="1"/>
+  </joint>
+
+  <link name="wheel_rear">
+    <visual><origin rpy="1.5708 0 0"/><geometry><cylinder radius="0.10" length="0.05"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="wheel_rear_mount" type="fixed">
+    <parent link="base_link"/><child link="wheel_rear"/><origin xyz="-0.17 0.10 0"/>
+  </joint>
+  <link name="wheel_front">
+    <visual><origin rpy="1.5708 0 0"/><geometry><cylinder radius="0.10" length="0.05"/></geometry><material name="orange"/></visual>
+  </link>
+  <joint name="wheel_front_mount" type="fixed">
+    <parent link="base_link"/><child link="wheel_front"/><origin xyz="0.17 0.10 0"/>
+  </joint>
+
+  <!-- Shoulder mount: (+0.15, +0.45) relative to (x_base, 0) -->
+  <link name="shoulder_mount">
+    <visual>
+      <origin xyz="0 -0.05 0"/>
+      <geometry><box size="0.06 0.20 0.06"/></geometry>
+      <material name="grey"/>
+    </visual>
+  </link>
+  <joint name="base_to_shoulder" type="fixed">
+    <parent link="base_link"/><child link="shoulder_mount"/>
+    <origin xyz="0.15 0.45 0"/>
+  </joint>
+
+  <!-- Link 1 : upper arm, L1 = 0.45 -->
+  <link name="link1">
+    <inertial><origin xyz="0.45 0 0"/><mass value="3.0"/><inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry><box size="0.45 0.05 0.05"/></geometry>
+      <material name="blue"/>
+    </visual>
+  </link>
+  <joint name="q1" type="revolute">
+    <parent link="shoulder_mount"/><child link="link1"/>
+    <origin xyz="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="60" velocity="2"/>
+  </joint>
+
+  <!-- Link 2 : forearm, L2 = 0.40 -->
+  <link name="link2">
+    <inertial><origin xyz="0.40 0 0"/><mass value="2.0"/><inertia ixx="0.01" iyy="0.01" izz="0.01" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual>
+      <origin xyz="0.20 0 0"/>
+      <geometry><box size="0.40 0.045 0.045"/></geometry>
+      <material name="blue"/>
+    </visual>
+  </link>
+  <joint name="q2" type="revolute">
+    <parent link="link1"/><child link="link2"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="40" velocity="2"/>
+  </joint>
+
+  <!-- Link 3 : claw parallel gripper, Lg = 0.12 -->
+  <link name="gripper">
+    <inertial><origin xyz="0.12 0 0"/><mass value="0.5"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual>
+      <origin xyz="0.06 0 0"/>
+      <geometry><box size="0.12 0.04 0.04"/></geometry>
+      <material name="orange"/>
+    </visual>
+  </link>
+  <joint name="q3" type="revolute">
+    <parent link="link2"/><child link="gripper"/>
+    <origin xyz="0.40 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="2"/>
+  </joint>
+
+  <!-- Tool centre point at the gripper tip -->
+  <link name="tcp"/>
+  <joint name="gripper_to_tcp" type="fixed">
+    <parent link="gripper"/><child link="tcp"/>
+    <origin xyz="0.12 0 0"/>
+  </joint>
+
+</robot>
